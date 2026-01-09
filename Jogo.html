@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio de Reflexo Supremo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        body {
+            background-color: #000;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Animação de Glitch (Falha na tela) */
+        .glitch-effect {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: red;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        .terminal-text {
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+            animation-iteration-count: infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        #hacker-screen, #bsod-screen, #final-screen {
+            display: none;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center relative">
+
+    <div id="game-screen" class="text-center z-10 w-full">
+        <h1 class="text-4xl md:text-6xl text-white mb-8 font-bold tracking-widest">TESTE DE REFLEXO</h1>
+        <p class="text-gray-400 mb-12 text-xl">Clique no botão para ganhar o prêmio!</p>
+        
+        <button id="btn-troll" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-8 rounded-full text-2xl shadow-[0_0_20px_rgba(37,99,235,0.7)] transition-all duration-100 absolute">
+            CLIQUE AQUI
+        </button>
+    </div>
+
+    <div id="hacker-screen" class="absolute inset-0 bg-black p-4 text-left font-mono text-lg md:text-2xl z-20 overflow-hidden">
+        <div class="flex justify-between border-b border-green-500 pb-2 mb-4">
+            <span class="text-red-500 font-bold blink">⚠️ ACESSO NÃO AUTORIZADO DETECTADO</span>
+            <span class="text-green-500">SYSTEM32: COMPROMISED</span>
+        </div>
+        <div id="logs" class="terminal-text space-y-1"></div>
+        
+        <div class="mt-8 w-full border-2 border-red-600 h-8 rounded relative">
+            <div id="hack-bar" class="h-full bg-red-600 w-0 transition-all duration-100"></div>
+            <p class="absolute inset-0 text-center text-white font-bold leading-7">UPLOADING DATA...</p>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3Z5Z3YwZ3YwZ3YwZ3YwZ3YwZ3YwZ3YwZ3YwZ3YwZ3YwZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/YQitE4YNQNahy/giphy.gif" class="w-32 mx-auto opacity-50 grayscale" alt="lock">
+        </div>
+    </div>
+
+    <div id="bsod-screen" class="absolute inset-0 bg-[#0078d7] p-8 md:p-20 text-white z-30 font-sans cursor-none">
+        <h1 class="text-8xl mb-4">:(</h1>
+        <p class="text-2xl mb-8">Seu dispositivo encontrou um problema e precisa ser reiniciado.</p>
+        <p class="text-xl">Estamos apenas coletando algumas informações sobre o erro e, em seguida, reiniciaremos para você.</p>
+        <br>
+        <p class="text-xl"><span id="percentage">0</span>% concluído</p>
+        <br><br>
+        <div class="text-sm">
+            <p>Código de parada: CRITICAL_STRUCTURE_CORRUPTION</p>
+            <p>O que falhou: users_data_privacy.sys</p>
+        </div>
+    </div>
+
+    <div id="final-screen" class="absolute inset-0 bg-gray-900 flex flex-col items-center justify-center z-40 text-center p-4">
+        <h1 class="text-6xl text-yellow-400 font-bold mb-4">TROLLADO! 🤣</h1>
+        <p class="text-white text-2xl mb-8">Seus dados estão seguros. Foi só uma brincadeira!</p>
+        <button onclick="location.reload()" class="bg-green-600 text-white py-2 px-6 rounded hover:bg-green-500">
+            Trollar de novo
+        </button>
+    </div>
+
+    <script>
+        // --- ÁUDIO (Gerado via código para não precisar de arquivos) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'siren') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // --- LÓGICA DO JOGO ---
+        const btn = document.getElementById('btn-troll');
+        const gameScreen = document.getElementById('game-screen');
+        const hackerScreen = document.getElementById('hacker-screen');
+        const bsodScreen = document.getElementById('bsod-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const logsDiv = document.getElementById('logs');
+        const hackBar = document.getElementById('hack-bar');
+
+        let attempts = 0;
+
+        // Botão Fugitivo
+        function moveButton() {
+            playSound('hover');
+            attempts++;
+            
+            const x = Math.random() * (window.innerWidth - 200);
+            const y = Math.random() * (window.innerHeight - 100);
+            
+            btn.style.left = `${x}px`;
+            btn.style.top = `${y}px`;
+
+            // Começa o caos após 5 tentativas
+            if (attempts === 5) {
+                btn.innerText = "NÃO CLIQUE!";
+                btn.classList.remove('bg-blue-600');
+                btn.classList.add('bg-red-600');
+            }
+            
+            // Ativa o hack após 8 tentativas
+            if (attempts >= 8) {
+                startHackSequence();
+            }
+        }
+
+        btn.addEventListener('mouseover', moveButton);
+        btn.addEventListener('click', moveButton); // Para mobile
+
+        // --- SEQUÊNCIA DE HACK ---
+        function startHackSequence() {
+            gameScreen.style.display = 'none';
+            hackerScreen.style.display = 'block';
+            document.body.classList.add('shake');
+            
+            // Tenta colocar em tela cheia
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(e => {});
+            }
+
+            // Mensagens assustadoras
+            const textLogs = [
+                "Iniciando conexão remota...",
+                "IP Localizado: 192.168.1.XX",
+                "Bypass Firewall... SUCESSO",
+                "Acessando Câmera Frontal...",
+                "Capturando imagem...",
+                "Acessando Galeria de Fotos...",
+                "Copiando 'WhatsApp Images'...",
+                "Enviando histórico de navegação para contatos...",
+                "Formatando driver C:...",
+                "DELETANDO SISTEMA OPERACIONAL..."
+            ];
+
+            let i = 0;
+            const logInterval = setInterval(() => {
+                if (i < textLogs.length) {
+                    const p = document.createElement('p');
+                    p.innerText = `> ${textLogs[i]}`;
+                    logsDiv.appendChild(p);
+                    playSound('error');
+                    
+                    // Vibração se for celular
+                    if(navigator.vibrate) navigator.vibrate(100);
+                    
+                    logsDiv.scrollTop = logsDiv.scrollHeight;
+                    i++;
+                    
+                    // Atualiza barra
+                    let progress = (i / textLogs.length) * 100;
+                    hackBar.style.width = `${progress}%`;
+
+                } else {
+                    clearInterval(logInterval);
+                    clearInterval(sirenInterval);
+                    setTimeout(showBSOD, 1000);
+                }
+            }, 800);
+
+            // Sirene de fundo
+            const sirenInterval = setInterval(() => {
+                playSound('siren');
+                document.body.style.backgroundColor = 
+                    document.body.style.backgroundColor === 'black' ? '#200' : 'black';
+            }, 600);
+        }
+
+        // --- TELA AZUL ---
+        function showBSOD() {
+            hackerScreen.style.display = 'none';
+            document.body.classList.remove('shake');
+            document.body.style.backgroundColor = '#0078d7';
+            bsodScreen.style.display = 'block';
+
+            let percent = 0;
+            const pSpan = document.getElementById('percentage');
+            
+            const pInterval = setInterval(() => {
+                percent += Math.floor(Math.random() * 5);
+                if (percent > 100) {
+                    percent = 100;
+                    clearInterval(pInterval);
+                    setTimeout(() => {
+                        bsodScreen.style.display = 'none';
+                        finalScreen.style.display = 'flex';
+                        if (document.exitFullscreen) document.exitFullscreen().catch(e => {});
+                    }, 2000);
+                }
+                pSpan.innerText = percent;
+            }, 200);
+        }
+    </script>
+</body>
+  </html>
+  
